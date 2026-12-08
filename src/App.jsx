@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from "react-router-dom";
 
 const STORAGE_KEY = "badulla_civic_reports_v1";
 
@@ -88,6 +88,234 @@ const PRIORITY_BADGE = {
   Medium: { bg: "#e0f2fe", text: "#0369a1" },
   Low: { bg: "#f1f5f9", text: "#475569" }
 };
+
+function CitizenReportPage({ onAddReport }) {
+  const [form, setForm] = useState({
+    title: "",
+    category: "Roads",
+    location: "",
+    ward: "Ward 01",
+    reportedBy: "",
+    phone: "",
+    priority: "Medium",
+    description: ""
+  });
+  const [submittedId, setSubmittedId] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.title.trim() || !form.location.trim()) return;
+
+    const created = onAddReport(form);
+    setSubmittedId(created.id);
+    setForm({
+      title: "",
+      category: "Roads",
+      location: "",
+      ward: "Ward 01",
+      reportedBy: "",
+      phone: "",
+      priority: "Medium",
+      description: ""
+    });
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#f1f5f9", padding: "28px 20px" }}>
+      <div style={{ maxWidth: "680px", margin: "0 auto" }}>
+        {/* Top Navigation */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <span style={{ fontSize: "24px" }}>🏛️</span>
+            <div>
+              <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 800 }}>Badulla Citizen Problem Portal</h2>
+              <small style={{ color: "#64748b" }}>Report local civic issues directly to municipal teams</small>
+            </div>
+          </div>
+
+          <Link
+            to="/login"
+            style={{
+              padding: "8px 14px",
+              background: "#0f172a",
+              color: "#fff",
+              textDecoration: "none",
+              borderRadius: "8px",
+              fontSize: "13px",
+              fontWeight: 600
+            }}
+          >
+            Admin Login →
+          </Link>
+        </div>
+
+        {submittedId && (
+          <div
+            style={{
+              background: "#dcfce7",
+              border: "1px solid #86efac",
+              color: "#166534",
+              padding: "14px 16px",
+              borderRadius: "12px",
+              marginBottom: "18px",
+              fontSize: "14px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "12px"
+            }}
+          >
+            <div>
+              <strong>Report Submitted!</strong> Reference ID: <strong>{submittedId}</strong>. It is now visible in the Admin Dashboard.
+            </div>
+            <button
+              onClick={() => setSubmittedId("")}
+              style={{ border: "none", background: "transparent", color: "#166534", fontWeight: 700, cursor: "pointer" }}
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            background: "#fff",
+            padding: "28px",
+            borderRadius: "16px",
+            border: "1px solid #e2e8f0",
+            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.05)"
+          }}
+        >
+          <h3 style={{ margin: "0 0 18px", fontSize: "18px" }}>Submit a Public Problem</h3>
+
+          <div style={{ display: "grid", gap: "14px" }}>
+            <div>
+              <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "5px" }}>Problem Title *</label>
+              <input
+                required
+                type="text"
+                placeholder="e.g., Streetlight out near bus stop"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px" }}
+              />
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "5px" }}>Category</label>
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", background: "#fff" }}
+                >
+                  <option value="Roads">Roads</option>
+                  <option value="Water Supply">Water Supply</option>
+                  <option value="Streetlight">Streetlight</option>
+                  <option value="Sanitation">Sanitation</option>
+                  <option value="Drainage">Drainage</option>
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "5px" }}>Ward</label>
+                <select
+                  value={form.ward}
+                  onChange={(e) => setForm({ ...form, ward: e.target.value })}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", background: "#fff" }}
+                >
+                  {["Ward 01", "Ward 02", "Ward 03", "Ward 04", "Ward 05"].map((w) => (
+                    <option key={w} value={w}>{w}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "5px" }}>Urgency</label>
+                <select
+                  value={form.priority}
+                  onChange={(e) => setForm({ ...form, priority: e.target.value })}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", background: "#fff" }}
+                >
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "5px" }}>Exact Location / Street *</label>
+              <input
+                required
+                type="text"
+                placeholder="e.g., Market Road, Badulla"
+                value={form.location}
+                onChange={(e) => setForm({ ...form, location: e.target.value })}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px" }}
+              />
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "5px" }}>Your Name</label>
+                <input
+                  type="text"
+                  placeholder="Full name"
+                  value={form.reportedBy}
+                  onChange={(e) => setForm({ ...form, reportedBy: e.target.value })}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "5px" }}>Phone Number</label>
+                <input
+                  type="text"
+                  placeholder="07X-XXXXXXX"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px" }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "5px" }}>Problem Description</label>
+              <textarea
+                rows="4"
+                placeholder="Provide details to help the field team locate and resolve the issue..."
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", resize: "vertical" }}
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            style={{
+              marginTop: "20px",
+              width: "100%",
+              padding: "12px",
+              background: "linear-gradient(135deg, #059669, #0f766e)",
+              color: "#fff",
+              border: "none",
+              borderRadius: "10px",
+              fontSize: "15px",
+              fontWeight: 700,
+              cursor: "pointer"
+            }}
+          >
+            Submit Problem Report
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
 
 function LoginPage({ onLogin }) {
   const [email, setEmail] = useState("admin@badulla.gov.lk");
@@ -220,8 +448,10 @@ function LoginPage({ onLogin }) {
             Sign In to Dashboard →
           </button>
 
-          <div style={{ marginTop: "18px", padding: "10px", background: "#f8fafc", borderRadius: "8px", fontSize: "12px", color: "#64748b", textAlign: "center" }}>
-            Demo Credentials: <strong>admin@badulla.gov.lk</strong> / <strong>Admin@123</strong>
+          <div style={{ marginTop: "14px", textAlign: "center" }}>
+            <Link to="/report" style={{ fontSize: "13px", color: "#0f766e", fontWeight: 600, textDecoration: "none" }}>
+              ← Go to Citizen Problem Reporting Form
+            </Link>
           </div>
         </form>
       </div>
@@ -229,25 +459,14 @@ function LoginPage({ onLogin }) {
   );
 }
 
-function DashboardPage({ user, onLogout }) {
+function DashboardPage({ user, reports, onUpdateReport, onCreateReport, onResetDemo, onLogout }) {
   const navigate = useNavigate();
   const [activeNav, setActiveNav] = useState("overview");
-  const [reports, setReports] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : INITIAL_REPORTS;
-    } catch {
-      return INITIAL_REPORTS;
-    }
-  });
-
   const [statusFilter, setStatusFilter] = useState("All");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedReport, setSelectedReport] = useState(null);
   const [noteInput, setNoteInput] = useState("");
-
-  // New Report Modal State
   const [showNewModal, setShowNewModal] = useState(false);
   const [newForm, setNewForm] = useState({
     title: "",
@@ -260,10 +479,6 @@ function DashboardPage({ user, onLogout }) {
     description: ""
   });
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-  }, [reports]);
-
   const handleLogout = () => {
     onLogout();
     navigate("/login");
@@ -274,14 +489,8 @@ function DashboardPage({ user, onLogout }) {
     setNoteInput(report.adminNote || "");
   };
 
-  const handleUpdateReport = (id, newStatus, updatedNote) => {
-    setReports((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: newStatus, adminNote: updatedNote !== undefined ? updatedNote : item.adminNote }
-          : item
-      )
-    );
+  const handleUpdate = (id, newStatus, updatedNote) => {
+    onUpdateReport(id, newStatus, updatedNote);
     if (selectedReport?.id === id) {
       setSelectedReport((prev) => ({
         ...prev,
@@ -291,27 +500,10 @@ function DashboardPage({ user, onLogout }) {
     }
   };
 
-  const handleCreateReport = (e) => {
+  const handleModalSubmit = (e) => {
     e.preventDefault();
     if (!newForm.title.trim() || !newForm.location.trim()) return;
-
-    const nextNum = 101 + reports.length;
-    const created = {
-      id: `RPT-${nextNum}`,
-      title: newForm.title.trim(),
-      category: newForm.category,
-      location: newForm.location.trim(),
-      ward: newForm.ward,
-      reportedBy: newForm.reportedBy.trim() || "Walk-in Citizen",
-      phone: newForm.phone.trim() || "N/A",
-      priority: newForm.priority,
-      status: "Pending",
-      date: new Date().toISOString().slice(0, 10),
-      description: newForm.description.trim() || "No additional description provided.",
-      adminNote: ""
-    };
-
-    setReports((prev) => [created, ...prev]);
+    onCreateReport(newForm);
     setNewForm({
       title: "",
       category: "Roads",
@@ -323,11 +515,6 @@ function DashboardPage({ user, onLogout }) {
       description: ""
     });
     setShowNewModal(false);
-  };
-
-  const handleResetDemoData = () => {
-    setReports(INITIAL_REPORTS);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_REPORTS));
   };
 
   const total = reports.length;
@@ -364,7 +551,6 @@ function DashboardPage({ user, onLogout }) {
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", background: "#f1f5f9", color: "#0f172a" }}>
-      {/* Left Sidebar */}
       <aside
         style={{
           width: "250px",
@@ -419,6 +605,24 @@ function DashboardPage({ user, onLogout }) {
                 </button>
               );
             })}
+
+            <Link
+              to="/report"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "11px 14px",
+                borderRadius: "8px",
+                color: "#99f6e4",
+                textDecoration: "none",
+                fontSize: "14px",
+                marginTop: "6px"
+              }}
+            >
+              <span>📝</span>
+              <span>Citizen Form</span>
+            </Link>
           </nav>
         </div>
 
@@ -444,9 +648,7 @@ function DashboardPage({ user, onLogout }) {
         </div>
       </aside>
 
-      {/* Main Content */}
       <main style={{ flex: 1, padding: "28px 32px", overflowX: "hidden" }}>
-        {/* Top Header */}
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "16px", marginBottom: "24px" }}>
           <div>
             <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 800, color: "#0f172a" }}>Public Problem Control Center</h1>
@@ -456,8 +658,7 @@ function DashboardPage({ user, onLogout }) {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <button
-              onClick={handleResetDemoData}
-              title="Reset sample data"
+              onClick={onResetDemo}
               style={{
                 padding: "9px 14px",
                 background: "#fff",
@@ -490,7 +691,6 @@ function DashboardPage({ user, onLogout }) {
           </div>
         </div>
 
-        {/* KPI Cards */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "16px", marginBottom: "24px" }}>
           {kpiCards.map((card) => (
             <div
@@ -518,7 +718,6 @@ function DashboardPage({ user, onLogout }) {
           ))}
         </div>
 
-        {/* Category Analytics */}
         {(activeNav === "overview" || activeNav === "analytics") && (
           <div style={{ background: "#fff", padding: "20px 24px", borderRadius: "14px", border: "1px solid #e2e8f0", marginBottom: "24px" }}>
             <h3 style={{ margin: "0 0 14px", fontSize: "16px", fontWeight: 700 }}>Reports by Infrastructure Category</h3>
@@ -538,7 +737,6 @@ function DashboardPage({ user, onLogout }) {
           </div>
         )}
 
-        {/* Filter & Search Bar */}
         <div
           style={{
             background: "#fff",
@@ -600,7 +798,6 @@ function DashboardPage({ user, onLogout }) {
           </div>
         </div>
 
-        {/* Reports Table */}
         <div style={{ background: "#fff", borderRadius: "0 0 14px 14px", border: "1px solid #e2e8f0", overflowX: "auto", boxShadow: "0 4px 12px rgba(15, 23, 42, 0.03)" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
             <thead>
@@ -653,7 +850,7 @@ function DashboardPage({ user, onLogout }) {
                       <td style={{ padding: "14px 16px" }}>
                         <select
                           value={r.status}
-                          onChange={(e) => handleUpdateReport(r.id, e.target.value)}
+                          onChange={(e) => handleUpdate(r.id, e.target.value)}
                           style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", background: "#fff", cursor: "pointer" }}
                         >
                           <option value="Pending">Pending</option>
@@ -687,7 +884,6 @@ function DashboardPage({ user, onLogout }) {
         </div>
       </main>
 
-      {/* New Report Modal */}
       {showNewModal && (
         <div
           onClick={() => setShowNewModal(false)}
@@ -703,7 +899,7 @@ function DashboardPage({ user, onLogout }) {
           }}
         >
           <form
-            onSubmit={handleCreateReport}
+            onSubmit={handleModalSubmit}
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "100%",
@@ -845,7 +1041,6 @@ function DashboardPage({ user, onLogout }) {
         </div>
       )}
 
-      {/* Right Slide-Over Inspection Drawer */}
       {selectedReport && (
         <div
           onClick={() => setSelectedReport(null)}
@@ -915,7 +1110,7 @@ function DashboardPage({ user, onLogout }) {
                 <label style={{ display: "block", fontSize: "13px", fontWeight: 600, marginBottom: "6px" }}>Update Status</label>
                 <select
                   value={selectedReport.status}
-                  onChange={(e) => handleUpdateReport(selectedReport.id, e.target.value, noteInput)}
+                  onChange={(e) => handleUpdate(selectedReport.id, e.target.value, noteInput)}
                   style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #cbd5e1", marginBottom: "16px", fontSize: "14px" }}
                 >
                   <option value="Pending">Pending</option>
@@ -937,7 +1132,7 @@ function DashboardPage({ user, onLogout }) {
             <div style={{ display: "flex", gap: "10px", marginTop: "24px", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
               <button
                 onClick={() => {
-                  handleUpdateReport(selectedReport.id, selectedReport.status, noteInput);
+                  handleUpdate(selectedReport.id, selectedReport.status, noteInput);
                   setSelectedReport(null);
                 }}
                 style={{
@@ -977,17 +1172,79 @@ function DashboardPage({ user, onLogout }) {
 
 export default function App() {
   const [user, setUser] = useState(null);
+  const [reports, setReports] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : INITIAL_REPORTS;
+    } catch {
+      return INITIAL_REPORTS;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+  }, [reports]);
+
+  const handleCreateReport = (formData) => {
+    const nextNum = 101 + reports.length;
+    const created = {
+      id: `RPT-${nextNum}`,
+      title: formData.title.trim(),
+      category: formData.category,
+      location: formData.location.trim(),
+      ward: formData.ward,
+      reportedBy: formData.reportedBy.trim() || "Walk-in Citizen",
+      phone: formData.phone.trim() || "N/A",
+      priority: formData.priority,
+      status: "Pending",
+      date: new Date().toISOString().slice(0, 10),
+      description: formData.description.trim() || "No additional description provided.",
+      adminNote: ""
+    };
+    setReports((prev) => [created, ...prev]);
+    return created;
+  };
+
+  const handleUpdateReport = (id, newStatus, updatedNote) => {
+    setReports((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, status: newStatus, adminNote: updatedNote !== undefined ? updatedNote : item.adminNote }
+          : item
+      )
+    );
+  };
+
+  const handleResetDemo = () => {
+    setReports(INITIAL_REPORTS);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_REPORTS));
+  };
+
   const isAdmin = Boolean(user);
 
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/report" element={<CitizenReportPage onAddReport={handleCreateReport} />} />
         <Route path="/login" element={<LoginPage onLogin={setUser} />} />
         <Route
           path="/dashboard"
-          element={isAdmin ? <DashboardPage user={user} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />}
+          element={
+            isAdmin ? (
+              <DashboardPage
+                user={user}
+                reports={reports}
+                onUpdateReport={handleUpdateReport}
+                onCreateReport={handleCreateReport}
+                onResetDemo={handleResetDemo}
+                onLogout={() => setUser(null)}
+              />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
         />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<Navigate to="/report" replace />} />
       </Routes>
     </BrowserRouter>
   );
