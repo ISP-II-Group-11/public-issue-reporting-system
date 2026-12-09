@@ -1,20 +1,23 @@
 
 import express from "express";
-import { userLogin } from "../controllers/userController.js";
-import { protectUser, protectAdmin } from "../middleware/authMiddleware.js";
+
+import {
+    protectUser,
+    protectAdmin
+} from "../middleware/authMiddleware.js";
+
+import {
+    getUserProfile
+} from "../controllers/userController.js";
 
 const router = express.Router();
 
-// User Login Route
-router.post("/login", userLogin);
-
-// Protected User Route
-router.get("/profile", protectUser, protectAdmin, (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "User profile accessed successfully",
-        user: req.user,
-    });
-});
+// Admin Profile Route
+router.get(
+    "/profile",
+    protectUser,
+    protectAdmin,
+    getUserProfile
+);
 
 export default router;
