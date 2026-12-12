@@ -1,4 +1,3 @@
-
 import User from "../models/user.js";
 
 // Get User Profile

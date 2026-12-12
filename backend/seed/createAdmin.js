@@ -1,13 +1,13 @@
-
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import connectDB from "../config/db.js";
-import User from "../models/user.js";
+import Admin from "../models/admin.js";
+import bcrypt from "bcryptjs";
 
 // Load environment variables from project root
-dotenv.config({ path: "../.env" });
+dotenv.config();
 
-const seedAdmin = async () => {
+const createAdmin = async () => {
     try {
         // Check required environment variables
         const { ADMIN_NAME,ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
@@ -20,7 +20,7 @@ const seedAdmin = async () => {
         await connectDB();
 
         // Check whether admin already exists
-        const existingAdmin = await User.findOne({
+        const existingAdmin = await Admin.findOne({
             email: ADMIN_EMAIL,
         });
 
@@ -29,11 +29,16 @@ const seedAdmin = async () => {
             return;
         }
 
+        const hashedPassword = await bcrypt.hash(
+            process.env.ADMIN_PASSWORD,
+            10
+        );
+
         // Create admin account
-        await User.create({
+        await Admin.create({
             name: ADMIN_NAME,
             email: ADMIN_EMAIL,
-            password: ADMIN_PASSWORD,
+            password: hashedPassword,
             role: "admin",
         });
 
@@ -48,4 +53,4 @@ const seedAdmin = async () => {
     }
 };
 
-seedAdmin();
+createAdmin();

@@ -1,4 +1,3 @@
-
 import { loginUser } from "../services/authService.js";
 
 export const adminLogin = async (req, res) => {
