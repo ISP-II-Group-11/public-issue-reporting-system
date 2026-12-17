@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 import app from "./app.js";
 import connectDB from "./config/db.js";
 
-dotenv.config({ path: "../.env" });
+dotenv.config();
 //debugging: check if the environment variable is being read correctly
 console.log("MongoDB URI exists:", !!process.env.MONGODB_URI);
 

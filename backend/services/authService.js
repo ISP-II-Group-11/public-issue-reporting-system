@@ -1,6 +1,44 @@
-
 import User from "../models/user.js";
+import Admin from "../models/admin.js";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
+import { generateAdminAccessToken } from "../utils/generateAdminAccessToken.js";
+import { generateAdminRefreshToken } from "../utils/generateAdminRefreshToken.js";
+
+export const loginAdmin = async ({ email, password }) => {
+    email = email.toLowerCase().trim();
+
+    const admin = await Admin.findOne({ email });
+
+    if (!admin) {
+        throw new Error("Invalid email or password");
+    }
+
+    const isMatch = await bcrypt.compare(password, admin.password);
+
+    if (!isMatch) {
+        throw new Error("Invalid email or password");
+    }
+
+    const adminAcessToken = generateAdminAccessToken(admin);
+    const adminRefreshToken = generateAdminRefreshToken(admin);
+
+    admin.refreshToken = adminRefreshToken;
+
+    await admin.save();
+
+    return {
+        adminAcessToken,
+        adminRefreshToken,
+        admin: {
+            id: admin._id,
+            name: admin.name,
+            email: admin.email,
+            role: admin.role,
+        },
+    };
+
+};
 
 export const loginUser = async (email, password) => {
 

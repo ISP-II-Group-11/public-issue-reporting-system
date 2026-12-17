@@ -1,4 +1,3 @@
-
 import jwt from "jsonwebtoken";
 
 export const protectUser = async (req, res, next) => {
