@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:public_issue_reporting/core/theme/app_theme.dart';
 import 'package:public_issue_reporting/features/auth/screens/login_screen.dart';
+import 'package:public_issue_reporting/features/auth/screens/register_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -15,7 +16,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: AppTheme.light,
-      home: const LoginScreen(),
+      home: const RegisterScreen(),
     );
   }
 }
