@@ -31,4 +31,15 @@ class Validators {
 
     return null;
   }
+
+  static String? code(String? value) {
+    final code = value?.trim() ?? '';
+    if (code.isEmpty) {
+      return 'Please enter the code';
+    }
+    if (code.length != 6) {
+      return 'The code must be 6 digits';
+    }
+    return null;
+  }
 }

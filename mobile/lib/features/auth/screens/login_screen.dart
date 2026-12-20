@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:public_issue_reporting/core/theme/app_colors.dart';
 import 'package:public_issue_reporting/core/utils/validators.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -85,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   FilledButton(onPressed: _login, child: Text('Log in')),
                   SizedBox(height: 8),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () => context.go('/register'),
                     child: Text("Don't have an account? Register"),
                   ),
                 ],

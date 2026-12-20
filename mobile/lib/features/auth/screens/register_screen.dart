@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:public_issue_reporting/core/theme/app_colors.dart';
 import 'package:public_issue_reporting/core/utils/validators.dart';
+import 'package:go_router/go_router.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -38,8 +39,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    print('Name: ${_nameController.text.trim()}');
-    print('Email: ${_emailController.text.trim()}');
+
+    context.push('/verify-email', extra: _emailController.text.trim());
   }
 
   @override
@@ -128,7 +129,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 8),
                     TextButton(
-                      onPressed: () {}, // TODO: go to login (router step)
+                      onPressed: () => context.go('/login'),
                       child: const Text('Already have an account? Log in'),
                     ),
                   ],
