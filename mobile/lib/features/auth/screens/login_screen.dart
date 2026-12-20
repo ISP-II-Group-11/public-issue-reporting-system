@@ -1,8 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:public_issue_reporting/core/theme/app_colors.dart';
+import 'package:public_issue_reporting/core/utils/validators.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() {
+    return _LoginScreenState();
+  }
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  bool _obscurePassword = true;
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+
+  void _togglePassword() {
+    setState(() {
+      _obscurePassword = !_obscurePassword;
+    });
+  }
+
+  void _login() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    print("Email ${_emailController.text.trim()}");
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,47 +38,69 @@ class LoginScreen extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  "Welcome Back!",
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Log in to report problems in Badulla',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 32),
-                TextField(
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.email_outlined),
-                    hintText: "Enter Mail",
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    "Welcome Back!",
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                SizedBox(height: 16),
-                const TextField(
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.lock_outline_rounded),
-                    hintText: "Password",
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Log in to report problems in Badulla',
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
-                ),
-                const SizedBox(height: 24),
-                FilledButton(onPressed: () {}, child: Text('Log in')),
-                SizedBox(height: 8),
-                TextButton(
-                  onPressed: () {},
-                  child: Text("Don't have an account? Register"),
-                ),
-              ],
+                  const SizedBox(height: 32),
+                  TextFormField(
+                    controller: _emailController,
+                    validator: Validators.email,
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(Icons.email_outlined),
+                      hintText: "Enter Mail",
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  SizedBox(height: 16),
+                  TextFormField(
+                    controller: _passwordController,
+                    validator: Validators.requiredField,
+                    obscureText: _obscurePassword,
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(Icons.lock_outline_rounded),
+                      suffixIcon: IconButton(
+                        onPressed: _togglePassword,
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                      ),
+                      hintText: "Password",
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(onPressed: _login, child: Text('Log in')),
+                  SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () {},
+                    child: Text("Don't have an account? Register"),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 }
