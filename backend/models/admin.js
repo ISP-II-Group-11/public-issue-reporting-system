@@ -16,6 +16,12 @@ const adminSchema = new mongoose.Schema({
         trim: true,
         match: [/^\S+@\S+\.\S+$/, "Please enter a valid email address"],
     },
+    phoneNumber: {
+        type: String,
+        required: true,
+        trim: true,
+        match: [/^(\+94|0)[0-9]{9}$/, "Please enter a valid Sri Lankan phone number"],
+    },
     password: {
         type: String,
         required: true,
@@ -24,6 +30,11 @@ const adminSchema = new mongoose.Schema({
         type: String,
         enum: ["admin", "officer", "user"],
         default: "admin",
+    },
+    status: {
+        type: String,
+        enum: ["active", "suspended"],
+        default: "active",
     },
     profileImage: {
         type: String,
