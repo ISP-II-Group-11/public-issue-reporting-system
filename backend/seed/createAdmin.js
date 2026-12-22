@@ -10,7 +10,7 @@ dotenv.config();
 const createAdmin = async () => {
     try {
         // Check required environment variables
-        const { ADMIN_NAME,ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+        const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PHONE, ADMIN_PASSWORD } = process.env;
 
         if (!ADMIN_NAME || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
             throw new Error("Admin email or password is missing in .env");
@@ -38,6 +38,7 @@ const createAdmin = async () => {
         await Admin.create({
             name: ADMIN_NAME,
             email: ADMIN_EMAIL,
+            phoneNumber: ADMIN_PHONE,
             password: hashedPassword,
             role: "admin",
         });
