@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:public_issue_reporting/core/theme/app_colors.dart';
 import 'package:public_issue_reporting/core/utils/validators.dart';
+import 'package:public_issue_reporting/core/network/api_exception.dart';
 import 'package:go_router/go_router.dart';
+import 'package:public_issue_reporting/features/auth/services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -25,11 +27,21 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  void _login() {
+  Future<void> _login() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    print("Email ${_emailController.text.trim()}");
+
+    try {
+      final user = await AuthService.login(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+
+      print('Logged in: ${user.name} (${user.role})');
+    } on ApiException catch (e) {
+      print('Error: ${e.message}');
+    }
   }
 
   @override
@@ -67,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(height: 16),
                   TextFormField(
                     controller: _passwordController,
-                    validator: Validators.requiredField,
+                    validator: Validators.password,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       prefixIcon: Icon(Icons.lock_outline_rounded),

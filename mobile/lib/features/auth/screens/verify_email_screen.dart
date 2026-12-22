@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:public_issue_reporting/core/network/api_exception.dart';
 import 'package:public_issue_reporting/core/theme/app_colors.dart';
 import 'package:public_issue_reporting/core/utils/validators.dart';
+import 'package:public_issue_reporting/features/auth/services/auth_service.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
   final String email;
@@ -51,12 +53,17 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     });
   }
 
-  void _verify() {
+  Future _verify() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    context.go('/citizen-home');
+    try {
+      await AuthService.verifyOtp(widget.email, _codeController.text);
+      context.go('/citizen-home');
+    } on ApiException catch (e) {
+      print('Error: ${e.message}');
+    }
   }
 
   @override

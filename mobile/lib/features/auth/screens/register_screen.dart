@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:public_issue_reporting/core/network/api_exception.dart';
 import 'package:public_issue_reporting/core/theme/app_colors.dart';
 import 'package:public_issue_reporting/core/utils/validators.dart';
 import 'package:go_router/go_router.dart';
+import 'package:public_issue_reporting/features/auth/services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -35,12 +37,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return null;
   }
 
-  void _register() {
+  Future<void> _register() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    context.push('/verify-email', extra: _emailController.text.trim());
+    try {
+      await AuthService.register(
+        email: _emailController.text.trim(),
+        name: _nameController.text.trim(),
+        password: _passwordController.text,
+        confirmPassword: _confirmController.text,
+      );
+
+      context.push('/verify-email', extra: _emailController.text.trim());
+    } on ApiException catch (e) {
+      print('Error: ${e.message}');
+    }
   }
 
   @override
