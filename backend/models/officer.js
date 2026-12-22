@@ -18,7 +18,7 @@ const officerSchema = new mongoose.Schema({
     },
     phoneNumber: {
         type: String,
-        required: false,
+        required: true,
         trim: true,
         match: [/^(\+94|0)[0-9]{9}$/, "Please enter a valid Sri Lankan phone number"],
     },

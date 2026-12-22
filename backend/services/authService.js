@@ -1,5 +1,6 @@
 import Admin from "../models/admin.js";
 import User from "../models/user.js";
+import Officer from "../models/officer.js";
 import PendingRegistration from "../models/pendingRegistration.js";
 import bcrypt from "bcryptjs";
 import { generateAdminAccessToken, generateUserAccessToken, generateOfficerAccessToken } from "../utils/generateAccessToken.js";
@@ -7,6 +8,10 @@ import { generateAdminRefreshToken, generateUserRefreshToken, generateOfficerRef
 import { generateOTP } from "../utils/generateOTP.js";
 import { sendEmail } from "../utils/sendEmail.js";
 
+const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$/;
+
+//admin auth
 export const adminLogin = async ({ email, password }) => {
     email = email.toLowerCase().trim();
 
@@ -55,6 +60,7 @@ export const adminLogout = async (adminId) => {
     );
 };
 
+//user auth
 export const startUserRegistration = async ({
     name,
     email,
@@ -77,23 +83,28 @@ export const startUserRegistration = async ({
     name = name.trim();
     email = email.toLowerCase().trim();
 
+    if (!EMAIL_REGEX.test(email)) {
+        throw new Error ("Enter Valid Email");
+    }
+
     if (password !== confirmPassword) {
         throw new Error("Passwords do not match");
     }
 
-    const passwordRegex =
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$/;
-
-    if (!passwordRegex.test(password)) {
+    if (!PASSWORD_REGEX.test(password)) {
         throw new Error(
             "Password must be 8-64 characters long and include at least one uppercase letter, one lowercase letter, and one number"
         );
     }
 
-    const existingUser = await User.findOne({ email });
+    const [existingAdmin, existingOfficer, existingUser] = await Promise.all([
+        Admin.findOne({ email }),
+        Officer.findOne({ email }),
+        User.findOne({ email }),
+    ]);
 
-    if (existingUser) {
-        throw new Error("User already exists");
+    if (existingAdmin || existingOfficer || existingUser) {
+        throw new Error("Email is already in use");
     }
 
     const otp = generateOTP();
@@ -222,3 +233,49 @@ export const userLogout = async (userId) => {
     );
 };
 
+//officer auth
+export const officerLogin = async ({ email, password }) => {
+    email = email.toLowerCase().trim();
+    
+        const officer = await Officer.findOne({ email });
+
+        if (!officer) {
+            throw new Error("Invalid email or password");
+        }
+
+        if (officer.status === "suspended") {
+            throw new Error("Account has been suspended");
+        }
+
+        const isMatch = await bcrypt.compare(password, officer.password);
+
+        if (!isMatch) {
+            throw new Error("Invalid email or password");
+        }
+
+        const officerAccessToken = generateOfficerAccessToken(officer);
+        const officerRefreshToken = generateOfficerRefreshToken(officer);
+
+        officer.refreshToken = officerRefreshToken;
+
+        await officer.save();
+
+        return {
+            officerAccessToken,
+            officerRefreshToken,
+            officer: {
+                id: officer._id,
+                name: officer.name,
+                email: officer.email,
+                role: officer.role,
+            },
+        };
+};
+
+export const officerLogout = async (officerId) => {
+    return await Officer.findByIdAndUpdate(
+        officerId,
+        { refreshToken: null },
+        { returnDocument: "after" }
+    );
+};
