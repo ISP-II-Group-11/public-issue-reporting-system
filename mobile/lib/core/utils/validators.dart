@@ -25,8 +25,11 @@ class Validators {
   static String? password(String? value) {
     if (value == null || value.isEmpty) {
       return 'Please enter a password';
-    } else if (value.length < 8) {
-      return 'Password must be at least 8 characters';
+    }
+    final passwordRegx = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$');
+
+    if (!passwordRegx.hasMatch(value)) {
+      return 'Password must be 8-64 characters long and include at least one uppercase letter, one lowercase letter, and one number';
     }
 
     return null;
