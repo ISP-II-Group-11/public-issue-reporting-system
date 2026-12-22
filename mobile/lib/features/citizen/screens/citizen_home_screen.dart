@@ -1,11 +1,26 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:public_issue_reporting/core/network/api_exception.dart';
 import 'package:public_issue_reporting/features/auth/services/auth_service.dart';
+import 'package:go_router/go_router.dart';
 
-class CitizenHomeScreen extends StatelessWidget {
+class CitizenHomeScreen extends StatefulWidget {
   const CitizenHomeScreen({super.key});
 
+  @override
+  State<CitizenHomeScreen> createState() {
+    return CitizenHomeScreenState();
+  }
+}
+
+class CitizenHomeScreenState extends State<CitizenHomeScreen> {
   Future<void> _logout() async {
-    await AuthService.logout();
+    try {
+      await AuthService.logout();
+    } on ApiException {
+      //logout
+    }
+    if (!mounted) return;
+    context.go('/login');
   }
 
   @override

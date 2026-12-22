@@ -38,6 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _register() async {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -49,10 +50,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _passwordController.text,
         confirmPassword: _confirmController.text,
       );
-
+      if (!mounted) return;
       context.push('/verify-email', extra: _emailController.text.trim());
     } on ApiException catch (e) {
-      print('Error: ${e.message}');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -89,6 +92,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 32),
                     TextFormField(
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
                       controller: _nameController,
                       validator: Validators.requiredField,
                       textCapitalization: TextCapitalization.words,
@@ -99,6 +103,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
                       controller: _emailController,
                       validator: Validators.email,
                       keyboardType: TextInputType.emailAddress,
@@ -109,6 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
                       controller: _passwordController,
                       validator: Validators.password,
                       obscureText: _obscurePassword,
@@ -127,6 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
                       controller: _confirmController,
                       validator: _validateConfirm,
                       obscureText: _obscurePassword,

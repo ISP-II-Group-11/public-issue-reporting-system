@@ -28,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -37,10 +38,12 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailController.text.trim(),
         _passwordController.text,
       );
-
-      print('Logged in: ${user.name} (${user.role})');
+      if (!mounted) return;
+      context.go('/citizen-home');
     } on ApiException catch (e) {
-      print('Error: ${e.message}');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -68,6 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 32),
                   TextFormField(
+                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
                     controller: _emailController,
                     validator: Validators.email,
                     decoration: InputDecoration(
@@ -78,6 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   SizedBox(height: 16),
                   TextFormField(
+                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
                     controller: _passwordController,
                     validator: Validators.password,
                     obscureText: _obscurePassword,

@@ -54,15 +54,23 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   }
 
   Future _verify() async {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
     try {
-      await AuthService.verifyOtp(widget.email, _codeController.text);
-      context.go('/citizen-home');
+      await AuthService.verifyOtp(widget.email, _codeController.text.trim());
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Account created! Please log in.')),
+      );
+      context.go('/login');
     } on ApiException catch (e) {
-      print('Error: ${e.message}');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -107,6 +115,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     ),
                     const SizedBox(height: 32),
                     TextFormField(
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
                       controller: _codeController,
                       validator: Validators.code,
                       keyboardType: TextInputType.number,
