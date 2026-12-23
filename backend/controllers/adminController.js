@@ -9,7 +9,7 @@ export const createAdminController = async (req, res) => {
         res.status(201).json({
             success: true,
             message: result.message,
-        })
+        });
     } catch (error) {
         res.status(400).json({
             success: false,

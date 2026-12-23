@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { generateAdminAccessToken, generateUserAccessToken, generateOfficerAccessToken } from "../utils/generateAccessToken.js";
 import { generateAdminRefreshToken, generateUserRefreshToken, generateOfficerRefreshToken } from "../utils/generateRefreshToken.js";
 import { generateOTP } from "../utils/generateOTP.js";
-import { sendEmail } from "../utils/sendEmail.js";
+import { sendOTP } from "../utils/sendEmail.js";
 
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$/;
@@ -131,7 +131,7 @@ export const startUserRegistration = async ({
         }
     );
 
-    await sendEmail({
+    await sendOTP({
         to: email,
         subject: "CityPulse Email Verification",
         html: `

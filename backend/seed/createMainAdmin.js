@@ -7,12 +7,12 @@ import bcrypt from "bcryptjs";
 // Load environment variables from project root
 dotenv.config();
 
-const createAdmin = async () => {
+const createMainAdmin = async () => {
     try {
         // Check required environment variables
-        const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PHONE, ADMIN_PASSWORD } = process.env;
+        const { MAIN_ADMIN_NAME, MAIN_ADMIN_EMAIL, MAIN_ADMIN_PHONE, MAIN_ADMIN_PASSWORD } = process.env;
 
-        if (!ADMIN_NAME || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
+        if (!MAIN_ADMIN_NAME || !MAIN_ADMIN_EMAIL || !MAIN_ADMIN_PASSWORD) {
             throw new Error("Admin email or password is missing in .env");
         }
 
@@ -21,7 +21,7 @@ const createAdmin = async () => {
 
         // Check whether admin already exists
         const existingAdmin = await Admin.findOne({
-            email: ADMIN_EMAIL,
+            email: MAIN_ADMIN_EMAIL,
         });
 
         if (existingAdmin) {
@@ -30,17 +30,17 @@ const createAdmin = async () => {
         }
 
         const hashedPassword = await bcrypt.hash(
-            process.env.ADMIN_PASSWORD,
+            process.env.MAIN_ADMIN_PASSWORD,
             10
         );
 
         // Create admin account
         await Admin.create({
-            name: ADMIN_NAME,
-            email: ADMIN_EMAIL,
-            phoneNumber: ADMIN_PHONE,
+            name: MAIN_ADMIN_NAME,
+            email: MAIN_ADMIN_EMAIL,
+            phoneNumber: MAIN_ADMIN_PHONE,
             password: hashedPassword,
-            role: "admin",
+            role: "mainAdmin",
         });
 
         console.log("Admin account created successfully!");
@@ -54,4 +54,4 @@ const createAdmin = async () => {
     }
 };
 
-createAdmin();
+createMainAdmin();

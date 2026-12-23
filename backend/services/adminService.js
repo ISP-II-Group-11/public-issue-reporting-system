@@ -2,10 +2,19 @@ import Admin from "../models/admin.js";
 import Officer from "../models/officer.js";
 import User from "../models/user.js";
 import bcrypt from "bcryptjs";
+import { sendAdminEmail, sendOfficerEmail } from "../utils/sendEmail.js";
 
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 const PHONE_REGEX = /^(\+94|0)[0-9]{9}$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$/;
+
+const escapeHtml = (value) =>
+    String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 
 export const createAdmin = async ({ 
     name, 
@@ -58,15 +67,41 @@ export const createAdmin = async ({
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const admin = await Admin.create({
-        name,
-        email,
-        phoneNumber,
-        password: hashedPassword,
-    });
+    let admin;
+    try {
+        admin = await Admin.create({
+            name,
+            email,
+            phoneNumber,
+            password: hashedPassword,
+        });
+    } catch (error) {
+        if (error.code === 11000) {
+            throw new Error("Email is already in use");
+        }
+        throw error;
+    }
+    
+    try {
+        await sendAdminEmail({
+            to: email,
+            subject: "Your CityPulse Admin Account Has Been Created",
+            html: `
+                <h2>Hello ${escapeHtml(name)}</h2>
+                <p>The main administrator has created a CityPulse admin account for you. You can log in with these details:</p>
+                <p>Email: ${escapeHtml(email)}</p>
+                <p>Temporary Password: ${escapeHtml(password)}</p>
+                <h3>Important: This password is for one-time use and was sent to you by email, so please log in and change it straight away from the change-password option in your account. Don't share it with anyone.</h3>
+            `,
+        });
+    } catch (error) {
+        await Admin.findByIdAndDelete(admin._id);
+        throw new Error(
+            "Account could not be created because the email failed to send"
+        );
+    }
 
     return {
         message: "Account created Successfully",
-        admin,
     }
 };
