@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import Admin from "../models/admin.js";
 
 export const adminProtect = (req, res, next) => {
     const authHeader = req.headers.authorization;
@@ -15,6 +16,20 @@ export const adminProtect = (req, res, next) => {
         next();
     } catch (error) {
         return res.status(401).json({ message: "Invalid Token" });
+    }
+};
+
+export const mainAdminProtect = async (req, res, next) => {
+    try {
+        const admin = await Admin.findById(req.admin.adminId);
+
+        if (!admin || admin.role !== "mainAdmin" || admin.status !== "active") {
+            return res.status(403).json({ message: "Only the main admin can do this" });
+        }
+
+        next();
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
     }
 };
 

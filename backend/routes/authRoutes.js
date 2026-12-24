@@ -5,7 +5,9 @@ import {
     startUserRegistrationController, 
     verifyRegistrationOTPController,
     userLoginController,
-    userLogoutController
+    userLogoutController,
+    officerLoginController,
+    officerLogoutController
 } from "../controllers/authController.js";
 import { adminProtect, userProtect, OfficerProtect } from "../middleware/authMiddleware.js";
 
@@ -17,6 +19,7 @@ router.post("/user/startRegistration", startUserRegistrationController);
 router.post("/user/verifyRegisterOTP", verifyRegistrationOTPController);
 router.post("/user/login", userLoginController);
 router.post("/user/logout", userProtect, userLogoutController);
-
+router.post("/officer/login", officerLoginController);
+router.post("/officer/logout", OfficerProtect, officerLogoutController);
 
 export default router;

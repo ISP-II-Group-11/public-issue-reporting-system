@@ -18,9 +18,14 @@ const officerSchema = new mongoose.Schema({
     },
     phoneNumber: {
         type: String,
-        required: false,
+        required: true,
         trim: true,
         match: [/^(\+94|0)[0-9]{9}$/, "Please enter a valid Sri Lankan phone number"],
+    },
+    department: {
+        type: String,
+        required: true,
+        trim: true,
     },
     password: {
         type: String,
@@ -28,7 +33,6 @@ const officerSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ["admin", "officer", "user"],
         default: "officer",
     },
     status: {
