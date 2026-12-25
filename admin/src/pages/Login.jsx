@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { Mail, Lock, Eye, EyeOff, Info } from "lucide-react"
 import LoginHero from "../components/LoginHero"
 import InputField from "../components/InputField"
+import api from "../services/api.js"
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -28,16 +29,21 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setFormError('')
+    setFormError("")
     if (!validate()) return
 
     setLoading(true)
     try {
-      // TODO: replace with login(email, password) from AuthContext once it exists
-      await new Promise((resolve) => setTimeout(resolve, 800))
-      navigate('/dashboard', { replace: true })
-    } catch (err) {
-      setFormError(err.message || 'Login failed')
+      const res = await api.post("/auth/admin/login", { email, password })
+
+      const storage = remember ? localStorage : sessionStorage
+      localStorage.removeItem("adminToken")
+      sessionStorage.removeItem("adminToken")
+      storage.setItem("adminToken", res.data.data.adminAccessToken)
+
+      navigate("/dashboard", { replace: true })
+    } catch (error) {
+      setFormError(error.response?.data?.message || "Can't connect to the server")
     } finally {
       setLoading(false)
     }

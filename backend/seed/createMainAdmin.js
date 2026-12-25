@@ -12,8 +12,8 @@ const createMainAdmin = async () => {
         // Check required environment variables
         const { MAIN_ADMIN_NAME, MAIN_ADMIN_EMAIL, MAIN_ADMIN_PHONE, MAIN_ADMIN_PASSWORD } = process.env;
 
-        if (!MAIN_ADMIN_NAME || !MAIN_ADMIN_EMAIL || !MAIN_ADMIN_PASSWORD) {
-            throw new Error("Admin email or password is missing in .env");
+        if (!MAIN_ADMIN_NAME || !MAIN_ADMIN_EMAIL || !MAIN_ADMIN_PHONE || !MAIN_ADMIN_PASSWORD) {
+            throw new Error("Admin credentials is missing in .env");
         }
 
         // Connect to MongoDB
