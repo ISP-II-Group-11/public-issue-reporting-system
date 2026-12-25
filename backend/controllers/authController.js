@@ -121,7 +121,7 @@ export const officerLoginController = async (req, res) => {
 
 export const officerLogoutController = async (req, res) => {
     try {
-        await officerLogout(req.user.userId);
+        await officerLogout(req.officer.officerId);
 
         res.status(200).json({
             message: "User Logged out successfully",
