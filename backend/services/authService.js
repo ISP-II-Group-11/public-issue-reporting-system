@@ -1,6 +1,7 @@
 import Admin from "../models/admin.js";
 import User from "../models/user.js";
 import Officer from "../models/officer.js";
+import ResetPassword from "../models/ResetPassword.js";
 import PendingRegistration from "../models/pendingRegistration.js";
 import bcrypt from "bcryptjs";
 import { generateAdminAccessToken, generateUserAccessToken, generateOfficerAccessToken } from "../utils/generateAccessToken.js";
@@ -65,6 +66,58 @@ export const adminLogout = async (adminId) => {
         { refreshToken: null },
         { returnDocument: "after" }
     );
+};
+
+export const sendAdminResetOTP = async ({ email } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+
+    email = email.toLowerCase().trim();
+
+    const RESET_REQUEST_MESSAGE = "If an account with that email exists, a verification code has been sent.";
+    
+    const existingAdmin = await Admin.findOne({ email });
+
+    if (!existingAdmin || !existingAdmin.status === "suspended") {
+        throw new Error(RESET_REQUEST_MESSAGE);
+    }
+
+    const otp = generateOTP();
+    
+    const expiresAt = new Date(Date.now() + 2 * 60 * 1000);
+
+    const hashedOTP = await bcrypt.hash(otp, 10);
+
+    await ResetPassword.findOneAndUpdate(
+        { email },
+        {
+            email,
+            accoutType: "admin",
+            otp: hashedOTP,
+            verified: false,
+            expiresAt,
+        },
+        {
+            upsert: true,
+            returnDocument: "after",
+        },
+    );
+
+    await sendOTP({
+        to: email,
+        subject: "CityPulse Password Reset",
+        html: `
+            <h2>Password Reset Verification</h2>
+            <p>Your verification code for Password Reset is:</p>
+            <h1>${otp}</h1>
+            <p>This code will expire in 2 minutes.</p>
+        `,
+    });
+
+    return {
+        message: RESET_REQUEST_MESSAGE,
+    };
 };
 
 //user auth

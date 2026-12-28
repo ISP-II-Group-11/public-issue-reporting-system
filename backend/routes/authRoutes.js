@@ -2,6 +2,7 @@ import express from "express";
 import { 
     adminLoginController, 
     adminLogoutController,
+    sendAdminResetOTPController,
     startUserRegistrationController, 
     verifyUserRegistrationOTPController,
     resendUserRegistrationOTPController,
@@ -16,6 +17,7 @@ const router = express.Router();
 
 router.post("/admin/login", adminLoginController);
 router.post("/admin/logout", adminProtect, adminLogoutController);
+router.post("/admin/sendResetOTP", sendAdminResetOTPController);
 router.post("/user/startRegistration", startUserRegistrationController);
 router.post("/user/verifyRegisterOTP", verifyUserRegistrationOTPController);
 router.post("/user/resendRegisterOTP", resendUserRegistrationOTPController);
