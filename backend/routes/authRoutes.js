@@ -2,12 +2,14 @@ import express from "express";
 import { 
     adminLoginController, 
     adminLogoutController,
+    sendAdminResetOTPController,
     startUserRegistrationController, 
-    verifyRegistrationOTPController,
+    verifyUserRegistrationOTPController,
+    resendUserRegistrationOTPController,
     userLoginController,
     userLogoutController,
     officerLoginController,
-    officerLogoutController
+    officerLogoutController,
 } from "../controllers/authController.js";
 import { adminProtect, userProtect, OfficerProtect } from "../middleware/authMiddleware.js";
 
@@ -15,8 +17,10 @@ const router = express.Router();
 
 router.post("/admin/login", adminLoginController);
 router.post("/admin/logout", adminProtect, adminLogoutController);
+router.post("/admin/sendResetOTP", sendAdminResetOTPController);
 router.post("/user/startRegistration", startUserRegistrationController);
-router.post("/user/verifyRegisterOTP", verifyRegistrationOTPController);
+router.post("/user/verifyRegisterOTP", verifyUserRegistrationOTPController);
+router.post("/user/resendRegisterOTP", resendUserRegistrationOTPController);
 router.post("/user/login", userLoginController);
 router.post("/user/logout", userProtect, userLogoutController);
 router.post("/officer/login", officerLoginController);

@@ -1,6 +1,7 @@
 import Admin from "../models/admin.js";
 import User from "../models/user.js";
 import Officer from "../models/officer.js";
+import ResetPassword from "../models/ResetPassword.js";
 import PendingRegistration from "../models/pendingRegistration.js";
 import bcrypt from "bcryptjs";
 import { generateAdminAccessToken, generateUserAccessToken, generateOfficerAccessToken } from "../utils/generateAccessToken.js";
@@ -12,7 +13,14 @@ const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$/;
 
 //admin auth
-export const adminLogin = async ({ email, password }) => {
+export const adminLogin = async ({ email, password } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof password !== "string" || !password) {
+        throw new Error("Password is required");
+    }
+    
     email = email.toLowerCase().trim();
 
     const admin = await Admin.findOne({ email });
@@ -21,17 +29,17 @@ export const adminLogin = async ({ email, password }) => {
         throw new Error("Invalid email or password");
     }
 
-    if (admin.status === "suspended") {
-        throw new Error("Account has been suspended");
-    }
-
     const isMatch = await bcrypt.compare(password, admin.password);
 
     if (!isMatch) {
         throw new Error("Invalid email or password");
     }
 
-    const adminAcessToken = generateAdminAccessToken(admin);
+    if (admin.status === "suspended") {
+        throw new Error("Account has been suspended");
+    }
+
+    const adminAccessToken = generateAdminAccessToken(admin);
     const adminRefreshToken = generateAdminRefreshToken(admin);
 
     admin.refreshToken = adminRefreshToken;
@@ -39,7 +47,7 @@ export const adminLogin = async ({ email, password }) => {
     await admin.save();
 
     return {
-        adminAcessToken,
+        adminAccessToken,
         adminRefreshToken,
         admin: {
             id: admin._id,
@@ -60,13 +68,65 @@ export const adminLogout = async (adminId) => {
     );
 };
 
+export const sendAdminResetOTP = async ({ email } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+
+    email = email.toLowerCase().trim();
+
+    const RESET_REQUEST_MESSAGE = "If an account with that email exists, a verification code has been sent.";
+    
+    const existingAdmin = await Admin.findOne({ email });
+
+    if (!existingAdmin || !existingAdmin.status === "suspended") {
+        throw new Error(RESET_REQUEST_MESSAGE);
+    }
+
+    const otp = generateOTP();
+    
+    const expiresAt = new Date(Date.now() + 2 * 60 * 1000);
+
+    const hashedOTP = await bcrypt.hash(otp, 10);
+
+    await ResetPassword.findOneAndUpdate(
+        { email },
+        {
+            email,
+            accoutType: "admin",
+            otp: hashedOTP,
+            verified: false,
+            expiresAt,
+        },
+        {
+            upsert: true,
+            returnDocument: "after",
+        },
+    );
+
+    await sendOTP({
+        to: email,
+        subject: "CityPulse Password Reset",
+        html: `
+            <h2>Password Reset Verification</h2>
+            <p>Your verification code for Password Reset is:</p>
+            <h1>${otp}</h1>
+            <p>This code will expire in 2 minutes.</p>
+        `,
+    });
+
+    return {
+        message: RESET_REQUEST_MESSAGE,
+    };
+};
+
 //user auth
 export const startUserRegistration = async ({
     name,
     email,
     password,
     confirmPassword,
-}) => {
+} = {}) => {
     if (typeof name !== "string" || !name.trim()) {
         throw new Error("Name is required");
     }
@@ -147,8 +207,16 @@ export const startUserRegistration = async ({
     };
 };
 
-export const verifyUserRegistrationOTP = async ({ email, otp }) => {
+export const verifyUserRegistrationOTP = async ({ email, otp } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof otp !== "string" || !otp.trim()) {
+        throw new Error("OTP is required");
+    }
+    
     email = email.toLowerCase().trim();
+    otp = otp.trim();
     
     const pendingRegistration = await PendingRegistration.findOne({ email });
 
@@ -187,42 +255,103 @@ export const verifyUserRegistrationOTP = async ({ email, otp }) => {
     
 };
 
-export const userLogin = async ({ email, password }) => {
+export const resendUserRegistrationOTP = async ({ email } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+
+    email = email.toLowerCase().trim();
+
+    if (!EMAIL_REGEX.test(email)) {
+        throw new Error ("Enter valid email");
+    }
+
+    const [existingAdmin, existingOfficer, existingUser] = await Promise.all([
+        Admin.findOne({ email }),
+        Officer.findOne({ email }),
+        User.findOne({ email }),
+    ]);
+
+    if (existingAdmin || existingOfficer || existingUser) {
+        throw new Error("Email is already in use");
+    }
+
+    const pendingRegistration = await PendingRegistration.findOne({ email });
+
+    if (!pendingRegistration) {
+        throw new Error("Registration request not found");
+    }
+
+    const otp = generateOTP();
+
+    const expiresAt = new Date(Date.now() + 2 * 60 * 1000);
+
+    const hashedOTP = await bcrypt.hash(otp,10);
+
+    pendingRegistration.otp = hashedOTP;
+    pendingRegistration.expiresAt = expiresAt;
+
+    await pendingRegistration.save();
+
+    await sendOTP({
+        to: email,
+        subject: "CityPulse Email Verification",
+        html: `
+            <h2>Verify Your Email</h2>
+            <p>Your verification code is:</p>
+            <h1>${otp}</h1>
+            <p>This code will expire in 2 minutes.</p>
+        `,
+    });
+
+    return {
+        message: "Verification code resent successfully",
+    };
+};
+
+export const userLogin = async ({ email, password } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof password !== "string" || !password) {
+        throw new Error("Password is required");
+    }
+
     email = email.toLowerCase().trim();
     
-        const user = await User.findOne({ email });
+    const user = await User.findOne({ email });
 
-        if (!user) {
-            throw new Error("Invalid email or password");
-        }
+    if (!user) {
+        throw new Error("Invalid email or password");
+    }
 
-        if (user.status === "suspended") {
-            throw new Error("Account has been suspended");
-        }
+    const isMatch = await bcrypt.compare(password, user.password);
 
-        const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+        throw new Error("Invalid email or password");
+    }
 
-        if (!isMatch) {
-            throw new Error("Invalid email or password");
-        }
+    if (user.status === "suspended") {
+        throw new Error("Account has been suspended");
+    }
 
-        const userAccessToken = generateUserAccessToken(user);
-        const userRefreshToken = generateUserRefreshToken(user);
+    const userAccessToken = generateUserAccessToken(user);
+    const userRefreshToken = generateUserRefreshToken(user);
 
-        user.refreshToken = userRefreshToken;
+    user.refreshToken = userRefreshToken;
 
-        await user.save();
+    await user.save();
 
-        return {
-            userAccessToken,
-            userRefreshToken,
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-            },
-        };
+    return {
+        userAccessToken,
+        userRefreshToken,
+        user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        },
+    };
 };
 
 export const userLogout = async (userId) => {
@@ -234,42 +363,49 @@ export const userLogout = async (userId) => {
 };
 
 //officer auth
-export const officerLogin = async ({ email, password }) => {
+export const officerLogin = async ({ email, password } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof password !== "string" || !password) {
+        throw new Error("Password is required");
+    }
+
     email = email.toLowerCase().trim();
     
-        const officer = await Officer.findOne({ email });
+    const officer = await Officer.findOne({ email });
 
-        if (!officer) {
-            throw new Error("Invalid email or password");
-        }
+    if (!officer) {
+        throw new Error("Invalid email or password");
+    }
 
-        if (officer.status === "suspended") {
-            throw new Error("Account has been suspended");
-        }
+    const isMatch = await bcrypt.compare(password, officer.password);
 
-        const isMatch = await bcrypt.compare(password, officer.password);
+    if (!isMatch) {
+        throw new Error("Invalid email or password");
+    }
 
-        if (!isMatch) {
-            throw new Error("Invalid email or password");
-        }
+    if (officer.status === "suspended") {
+        throw new Error("Account has been suspended");
+    }
 
-        const officerAccessToken = generateOfficerAccessToken(officer);
-        const officerRefreshToken = generateOfficerRefreshToken(officer);
+    const officerAccessToken = generateOfficerAccessToken(officer);
+    const officerRefreshToken = generateOfficerRefreshToken(officer);
 
-        officer.refreshToken = officerRefreshToken;
+    officer.refreshToken = officerRefreshToken;
 
-        await officer.save();
+    await officer.save();
 
-        return {
-            officerAccessToken,
-            officerRefreshToken,
-            officer: {
-                id: officer._id,
-                name: officer.name,
-                email: officer.email,
-                role: officer.role,
-            },
-        };
+    return {
+        officerAccessToken,
+        officerRefreshToken,
+        officer: {
+            id: officer._id,
+            name: officer.name,
+            email: officer.email,
+            role: officer.role,
+        },
+    };
 };
 
 export const officerLogout = async (officerId) => {

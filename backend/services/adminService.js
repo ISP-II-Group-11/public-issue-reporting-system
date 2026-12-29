@@ -21,7 +21,7 @@ export const createAdmin = async ({
     email, 
     phoneNumber, 
     password
-}) => {
+}= {}) => {
     if (typeof name !== "string" || !name.trim()) {
         throw new Error("Name is required");
     }
@@ -112,7 +112,7 @@ export const createOfficer = async ({
     phoneNumber,
     department, 
     password
-}) => {
+} = {}) => {
     if (typeof name !== "string" || !name.trim()) {
         throw new Error("Name is required");
     }

@@ -1,8 +1,10 @@
 import { 
     adminLogin, 
     adminLogout,
+    sendAdminResetOTP,
     startUserRegistration,
     verifyUserRegistrationOTP,
+    resendUserRegistrationOTP,
     userLogin,
     userLogout,
     officerLogin,
@@ -39,6 +41,22 @@ export const adminLogoutController = async (req, res) => {
     }
 };
 
+export const sendAdminResetOTPController = async (req, res) => {
+    try {
+        const result = await sendAdminResetOTP(req.body);
+
+        res.status(200).json({
+            success: true,
+            message: result.message,
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
 //user auth
 export const startUserRegistrationController = async (req, res) => {
     try {
@@ -56,11 +74,27 @@ export const startUserRegistrationController = async (req, res) => {
     }
 };
 
-export const verifyRegistrationOTPController = async (req, res) => {
+export const verifyUserRegistrationOTPController = async (req, res) => {
     try {
         const result = await verifyUserRegistrationOTP(req.body);
 
         res.status(201).json({
+            success: true,
+            message: result.message,
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
+export const resendUserRegistrationOTPController = async (req, res) => {
+    try {
+        const result = await resendUserRegistrationOTP(req.body);
+
+        res.status(200).json({
             success: true,
             message: result.message,
         });
