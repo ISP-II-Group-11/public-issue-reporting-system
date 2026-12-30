@@ -1,7 +1,7 @@
 import Admin from "../models/admin.js";
 import User from "../models/user.js";
 import Officer from "../models/officer.js";
-import ResetPassword from "../models/ResetPassword.js";
+import ResetPassword from "../models/resetPassword.js";
 import PendingRegistration from "../models/pendingRegistration.js";
 import bcrypt from "bcryptjs";
 import { generateAdminAccessToken, generateUserAccessToken, generateOfficerAccessToken } from "../utils/generateAccessToken.js";
@@ -78,11 +78,11 @@ export const sendAdminResetOTP = async ({ email } = {}) => {
     const RESET_REQUEST_MESSAGE = "If an account with that email exists, a verification code has been sent.";
     
     const existingAdmin = await Admin.findOne({ email });
-
-    if (!existingAdmin || !existingAdmin.status === "suspended") {
-        throw new Error(RESET_REQUEST_MESSAGE);
+    
+    if (!existingAdmin || existingAdmin.status !== "active") {
+        return{ message: RESET_REQUEST_MESSAGE };
     }
-
+    
     const otp = generateOTP();
     
     const expiresAt = new Date(Date.now() + 2 * 60 * 1000);
@@ -93,7 +93,7 @@ export const sendAdminResetOTP = async ({ email } = {}) => {
         { email },
         {
             email,
-            accoutType: "admin",
+            accountType: "admin",
             otp: hashedOTP,
             verified: false,
             expiresAt,
@@ -104,17 +104,20 @@ export const sendAdminResetOTP = async ({ email } = {}) => {
         },
     );
 
-    await sendOTP({
-        to: email,
-        subject: "CityPulse Password Reset",
-        html: `
-            <h2>Password Reset Verification</h2>
-            <p>Your verification code for Password Reset is:</p>
-            <h1>${otp}</h1>
-            <p>This code will expire in 2 minutes.</p>
-        `,
-    });
-
+    try {
+        await sendOTP({
+            to: email,
+            subject: "CityPulse Password Reset",
+            html: `
+                <h2>Password Reset Verification</h2>
+                <p>Your verification code for Password Reset is:</p>
+                <h1>${otp}</h1>
+                <p>This code will expire in 2 minutes.</p>
+            `,
+        });
+    } catch (error) {
+        console.error("Reset email failed:", error.message);
+    }
     return {
         message: RESET_REQUEST_MESSAGE,
     };
@@ -362,6 +365,61 @@ export const userLogout = async (userId) => {
     );
 };
 
+export const sendUserResetOTP = async ({ email } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+
+    email = email.toLowerCase().trim();
+
+    const RESET_REQUEST_MESSAGE = "If an account with that email exists, a verification code has been sent.";
+    
+    const existingUser = await User.findOne({ email });
+    
+    if (!existingUser || existingUser.status !== "active") {
+        return{ message: RESET_REQUEST_MESSAGE };
+    }
+    
+    const otp = generateOTP();
+    
+    const expiresAt = new Date(Date.now() + 2 * 60 * 1000);
+
+    const hashedOTP = await bcrypt.hash(otp, 10);
+
+    await ResetPassword.findOneAndUpdate(
+        { email },
+        {
+            email,
+            accountType: "user",
+            otp: hashedOTP,
+            verified: false,
+            expiresAt,
+        },
+        {
+            upsert: true,
+            returnDocument: "after",
+        },
+    );
+
+    try {
+        await sendOTP({
+            to: email,
+            subject: "CityPulse Password Reset",
+            html: `
+                <h2>Password Reset Verification</h2>
+                <p>Your verification code for Password Reset is:</p>
+                <h1>${otp}</h1>
+                <p>This code will expire in 2 minutes.</p>
+            `,
+        });
+    } catch (error) {
+        console.error("Reset email failed:", error.message);
+    }
+    return {
+        message: RESET_REQUEST_MESSAGE,
+    };
+};
+
 //officer auth
 export const officerLogin = async ({ email, password } = {}) => {
     if (typeof email !== "string" || !email.trim()) {
@@ -414,4 +472,59 @@ export const officerLogout = async (officerId) => {
         { refreshToken: null },
         { returnDocument: "after" }
     );
+};
+
+export const sendOfficerResetOTP = async ({ email } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+
+    email = email.toLowerCase().trim();
+
+    const RESET_REQUEST_MESSAGE = "If an account with that email exists, a verification code has been sent.";
+    
+    const existingOfficer = await Officer.findOne({ email });
+    
+    if (!existingOfficer || existingOfficer.status !== "active") {
+        return{ message: RESET_REQUEST_MESSAGE };
+    }
+    
+    const otp = generateOTP();
+    
+    const expiresAt = new Date(Date.now() + 2 * 60 * 1000);
+
+    const hashedOTP = await bcrypt.hash(otp, 10);
+
+    await ResetPassword.findOneAndUpdate(
+        { email },
+        {
+            email,
+            accountType: "officer",
+            otp: hashedOTP,
+            verified: false,
+            expiresAt,
+        },
+        {
+            upsert: true,
+            returnDocument: "after",
+        },
+    );
+
+    try {
+        await sendOTP({
+            to: email,
+            subject: "CityPulse Password Reset",
+            html: `
+                <h2>Password Reset Verification</h2>
+                <p>Your verification code for Password Reset is:</p>
+                <h1>${otp}</h1>
+                <p>This code will expire in 2 minutes.</p>
+            `,
+        });
+    } catch (error) {
+        console.error("Reset email failed:", error.message);
+    }
+    return {
+        message: RESET_REQUEST_MESSAGE,
+    };
 };
