@@ -26,7 +26,7 @@ router.post("/user/verifyRegisterOTP", verifyUserRegistrationOTPController);
 router.post("/user/resendRegisterOTP", resendUserRegistrationOTPController);
 router.post("/user/login", userLoginController);
 router.post("/user/logout", userProtect, userLogoutController);
-router.post("/user/sendRestOTP", sendUserResetOTPController);
+router.post("/user/sendResetOTP", sendUserResetOTPController);
 
 router.post("/officer/login", officerLoginController);
 router.post("/officer/logout", OfficerProtect, officerLogoutController);
