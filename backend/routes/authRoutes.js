@@ -3,12 +3,15 @@ import {
     adminLoginController, 
     adminLogoutController,
     sendAdminResetOTPController,
+    verifyAdminResetOTPController,
+    
     startUserRegistrationController, 
     verifyUserRegistrationOTPController,
     resendUserRegistrationOTPController,
     userLoginController,
     userLogoutController,
     sendUserResetOTPController,
+
     officerLoginController,
     officerLogoutController,
     sendOfficerResetOTPController,
@@ -20,6 +23,7 @@ const router = express.Router();
 router.post("/admin/login", adminLoginController);
 router.post("/admin/logout", adminProtect, adminLogoutController);
 router.post("/admin/sendResetOTP", sendAdminResetOTPController);
+router.post("/admin/verifyResetOTP", verifyAdminResetOTPController);
 
 router.post("/user/startRegistration", startUserRegistrationController);
 router.post("/user/verifyRegisterOTP", verifyUserRegistrationOTPController);
@@ -27,9 +31,11 @@ router.post("/user/resendRegisterOTP", resendUserRegistrationOTPController);
 router.post("/user/login", userLoginController);
 router.post("/user/logout", userProtect, userLogoutController);
 router.post("/user/sendResetOTP", sendUserResetOTPController);
+router.post("/user/verifyResetOTP", verifyAdminResetOTPController);
 
 router.post("/officer/login", officerLoginController);
 router.post("/officer/logout", OfficerProtect, officerLogoutController);
 router.post("/officer/sendResetOTP", sendOfficerResetOTPController);
+router.post("/officer/verifyResetOTP", verifyAdminResetOTPController);
 
 export default router;

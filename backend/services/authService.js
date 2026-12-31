@@ -8,6 +8,7 @@ import { generateAdminAccessToken, generateUserAccessToken, generateOfficerAcces
 import { generateAdminRefreshToken, generateUserRefreshToken, generateOfficerRefreshToken } from "../utils/generateRefreshToken.js";
 import { generateOTP } from "../utils/generateOTP.js";
 import { sendOTP } from "../utils/sendEmail.js";
+import resetPassword from "../models/resetPassword.js";
 
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$/;
@@ -120,6 +121,49 @@ export const sendAdminResetOTP = async ({ email } = {}) => {
     }
     return {
         message: RESET_REQUEST_MESSAGE,
+    };
+};
+
+export const verifyAdminResetOTP = async ({ email, otp } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof otp !== "string" || !otp.trim()) {
+        throw new Error("OTP is required");
+    }
+
+    email = email.toLowerCase().trim();
+    otp = otp.trim();
+
+    const verification = await resetPassword.findOne({ 
+        email,
+        accountType: "admin", 
+    });
+
+    if (!verification) {
+        throw new Error("Registration request not found");
+    }
+
+    if (verification.verified) {
+        throw new Error("OTP is already verified");
+    }
+
+    if (verification.expiresAt < new Date()) {
+        throw new Error("OTP has expired");
+    }
+
+    const otpIsMatch = await bcrypt.compare(otp, verification.otp);
+
+    if (!otpIsMatch) {
+        throw new Error("Invalid OTP");
+    }
+
+    verification.verified = true;
+
+    await verification.save();
+
+    return {
+        message: "Reset OTP verified successfully"
     };
 };
 
@@ -420,6 +464,49 @@ export const sendUserResetOTP = async ({ email } = {}) => {
     };
 };
 
+export const verifyUserResetOTP = async ({ email, otp } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof otp !== "string" || !otp.trim()) {
+        throw new Error("OTP is required");
+    }
+
+    email = email.toLowerCase().trim();
+    otp = otp.trim();
+
+    const verification = await resetPassword.findOne({ 
+        email,
+        accountType: "user", 
+    });
+
+    if (!verification) {
+        throw new Error("Registration request not found");
+    }
+
+    if (verification.verified) {
+        throw new Error("OTP is already verified");
+    }
+
+    if (verification.expiresAt < new Date()) {
+        throw new Error("OTP has expired");
+    }
+
+    const otpIsMatch = await bcrypt.compare(otp, verification.otp);
+
+    if (!otpIsMatch) {
+        throw new Error("Invalid OTP");
+    }
+
+    verification.verified = true;
+
+    await verification.save();
+
+    return {
+        message: "Reset OTP verified successfully"
+    };
+};
+
 //officer auth
 export const officerLogin = async ({ email, password } = {}) => {
     if (typeof email !== "string" || !email.trim()) {
@@ -526,5 +613,48 @@ export const sendOfficerResetOTP = async ({ email } = {}) => {
     }
     return {
         message: RESET_REQUEST_MESSAGE,
+    };
+};
+
+export const verifyOfficerResetOTP = async ({ email, otp } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof otp !== "string" || !otp.trim()) {
+        throw new Error("OTP is required");
+    }
+
+    email = email.toLowerCase().trim();
+    otp = otp.trim();
+
+    const verification = await resetPassword.findOne({ 
+        email,
+        accountType: "officer", 
+    });
+
+    if (!verification) {
+        throw new Error("Registration request not found");
+    }
+
+    if (verification.verified) {
+        throw new Error("OTP is already verified");
+    }
+
+    if (verification.expiresAt < new Date()) {
+        throw new Error("OTP has expired");
+    }
+
+    const otpIsMatch = await bcrypt.compare(otp, verification.otp);
+
+    if (!otpIsMatch) {
+        throw new Error("Invalid OTP");
+    }
+
+    verification.verified = true;
+
+    await verification.save();
+
+    return {
+        message: "Reset OTP verified successfully"
     };
 };
