@@ -167,6 +167,62 @@ export const verifyAdminResetOTP = async ({ email, otp } = {}) => {
     };
 };
 
+export const resetAdminPassword = async ({ email, newPassword, confirmPassword } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof newPassword !== "string" || !newPassword.trim()) {
+        throw new Error("New Password is required");
+    }
+    if (typeof confirmPassword !== "string" || !confirmPassword.trim()) {
+        throw new Error("Confirm Password is required");
+    }
+
+    email = email.toLowerCase().trim();
+    newPassword = newPassword.trim();
+    confirmPassword = confirmPassword.trim();
+
+    const resetRecord = await resetPassword.findOne({
+        email,
+        accountType: "admin",
+    });
+
+    if (!resetRecord) {
+        throw new Error("Password reset Request doesnot found");
+    }
+
+    if (!resetRecord.verified) {
+        throw new Error("Please verify the reset OTP first");
+    }
+
+    if (!PASSWORD_REGEX.test(newPassword)) {
+        throw new Error("Password must be 8-64 characters long and include at least one uppercase letter, one lowercase letter, and one number");
+    }
+
+    if (newPassword !== confirmPassword) {
+        throw new Error("Password doesnot match");
+    }
+
+    const admin = await Admin.findOne({ email });
+
+    if (!admin) {
+        throw new Error("Admin not found");
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    admin.password = hashedPassword;
+    admin.refreshToken = null;
+
+    await admin.save();
+    await resetPassword.deleteOne({ email });
+
+    return {
+        message: "Password reset successfully",
+    };
+    
+};
+
 //user auth
 export const startUserRegistration = async ({
     name,
@@ -507,6 +563,62 @@ export const verifyUserResetOTP = async ({ email, otp } = {}) => {
     };
 };
 
+export const resetUserPassword = async ({ email, newPassword, confirmPassword } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof newPassword !== "string" || !newPassword.trim()) {
+        throw new Error("New Password is required");
+    }
+    if (typeof confirmPassword !== "string" || !confirmPassword.trim()) {
+        throw new Error("Confirm Password is required");
+    }
+
+    email = email.toLowerCase().trim();
+    newPassword = newPassword.trim();
+    confirmPassword = confirmPassword.trim();
+
+    const resetRecord = await resetPassword.findOne({
+        email,
+        accountType: "user",
+    });
+
+    if (!resetRecord) {
+        throw new Error("Password reset Request doesnot found");
+    }
+
+    if (!resetRecord.verified) {
+        throw new Error("Please verify the reset OTP first");
+    }
+
+    if (!PASSWORD_REGEX.test(newPassword)) {
+        throw new Error("Password must be 8-64 characters long and include at least one uppercase letter, one lowercase letter, and one number");
+    }
+
+    if (newPassword !== confirmPassword) {
+        throw new Error("Password doesnot match");
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        throw new Error("Admin not found");
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    user.password = hashedPassword;
+    user.refreshToken = null;
+
+    await user.save();
+    await resetPassword.deleteOne({ email });
+
+    return {
+        message: "Password reset successfully",
+    };
+    
+};
+
 //officer auth
 export const officerLogin = async ({ email, password } = {}) => {
     if (typeof email !== "string" || !email.trim()) {
@@ -657,4 +769,60 @@ export const verifyOfficerResetOTP = async ({ email, otp } = {}) => {
     return {
         message: "Reset OTP verified successfully"
     };
+};
+
+export const resetOfficerPassword = async ({ email, newPassword, confirmPassword } = {}) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new Error("Email is required");
+    }
+    if (typeof newPassword !== "string" || !newPassword.trim()) {
+        throw new Error("New Password is required");
+    }
+    if (typeof confirmPassword !== "string" || !confirmPassword.trim()) {
+        throw new Error("Confirm Password is required");
+    }
+
+    email = email.toLowerCase().trim();
+    newPassword = newPassword.trim();
+    confirmPassword = confirmPassword.trim();
+
+    const resetRecord = await resetPassword.findOne({
+        email,
+        accountType: "officer",
+    });
+
+    if (!resetRecord) {
+        throw new Error("Password reset Request doesnot found");
+    }
+
+    if (!resetRecord.verified) {
+        throw new Error("Please verify the reset OTP first");
+    }
+
+    if (!PASSWORD_REGEX.test(newPassword)) {
+        throw new Error("Password must be 8-64 characters long and include at least one uppercase letter, one lowercase letter, and one number");
+    }
+
+    if (newPassword !== confirmPassword) {
+        throw new Error("Password doesnot match");
+    }
+
+    const officer = await Officer.findOne({ email });
+
+    if (!officer) {
+        throw new Error("Admin not found");
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    officer.password = hashedPassword;
+    officer.refreshToken = null;
+
+    await officer.save();
+    await resetPassword.deleteOne({ email });
+
+    return {
+        message: "Password reset successfully",
+    };
+    
 };

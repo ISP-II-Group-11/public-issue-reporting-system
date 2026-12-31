@@ -3,6 +3,7 @@ import {
     adminLogout,
     sendAdminResetOTP,
     verifyAdminResetOTP,
+    resetAdminPassword,
 
     startUserRegistration,
     verifyUserRegistrationOTP,
@@ -11,11 +12,13 @@ import {
     userLogout,
     sendUserResetOTP,
     verifyUserResetOTP,
+    resetUserPassword,
 
     officerLogin,
     officerLogout,
     sendOfficerResetOTP,
     verifyOfficerResetOTP,
+    resetOfficerPassword,
 } from "../services/authService.js";
 
 //admin auth
@@ -80,6 +83,21 @@ export const verifyAdminResetOTPController = async (req, res) => {
     }
 };
 
+export const resetAdminPasswordController = async (req, res) => {
+    try {
+        const result = await resetAdminPassword(req.body);
+
+        res.status(200).json({
+            success: true,
+            message: result.message,
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
 //user auth
 export const startUserRegistrationController = async (req, res) => {
     try {
@@ -191,6 +209,22 @@ export const verifyUserResetOTPController = async (req, res) => {
     }
 };
 
+export const resetUserPasswordController = async (req, res) => {
+    try {
+        const result = await resetUserPassword(req.body);
+
+        res.status(200).json({
+            success: true,
+            message: result.message,
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
 //officer auth
 export const officerLoginController = async (req, res) => {
     try {
@@ -241,6 +275,22 @@ export const sendOfficerResetOTPController = async (req, res) => {
 export const verifyOfficerResetOTPController = async (req, res) => {
     try {
         const result = await verifyOfficerResetOTP(req.body);
+
+        res.status(200).json({
+            success: true,
+            message: result.message,
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
+export const resetOfficerPasswordController = async (req, res) => {
+    try {
+        const result = await resetOfficerPassword(req.body);
 
         res.status(200).json({
             success: true,
