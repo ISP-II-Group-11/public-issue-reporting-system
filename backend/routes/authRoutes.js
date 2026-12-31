@@ -11,10 +11,12 @@ import {
     userLoginController,
     userLogoutController,
     sendUserResetOTPController,
+    verifyUserResetOTPController,
 
     officerLoginController,
     officerLogoutController,
     sendOfficerResetOTPController,
+    verifyOfficerResetOTPController,
 } from "../controllers/authController.js";
 import { adminProtect, userProtect, OfficerProtect } from "../middleware/authMiddleware.js";
 
@@ -31,11 +33,11 @@ router.post("/user/resendRegisterOTP", resendUserRegistrationOTPController);
 router.post("/user/login", userLoginController);
 router.post("/user/logout", userProtect, userLogoutController);
 router.post("/user/sendResetOTP", sendUserResetOTPController);
-router.post("/user/verifyResetOTP", verifyAdminResetOTPController);
+router.post("/user/verifyResetOTP", verifyUserResetOTPController);
 
 router.post("/officer/login", officerLoginController);
 router.post("/officer/logout", OfficerProtect, officerLogoutController);
 router.post("/officer/sendResetOTP", sendOfficerResetOTPController);
-router.post("/officer/verifyResetOTP", verifyAdminResetOTPController);
+router.post("/officer/verifyResetOTP", verifyOfficerResetOTPController);
 
 export default router;
