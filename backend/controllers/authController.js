@@ -122,6 +122,7 @@ export const verifyUserRegistrationOTPController = async (req, res) => {
         res.status(201).json({
             success: true,
             message: result.message,
+            data: result.data,
         });
     } catch (error) {
         res.status(400).json({

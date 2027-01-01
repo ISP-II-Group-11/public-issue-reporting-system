@@ -343,17 +343,27 @@ export const verifyUserRegistrationOTP = async ({ email, otp } = {}) => {
         throw new Error("User already exists");
     }
 
-    const user = await User.create({
-        name: pendingRegistration.name,
-        email: pendingRegistration.email,
-        password: pendingRegistration.password,
-    });
-    
+    let user;
+    try {
+        user = await User.create({
+            name: pendingRegistration.name,
+            email: pendingRegistration.email,
+            password: pendingRegistration.password,
+        });
+    } catch (error) {
+        if (error.code === 11000) {
+            throw new Error("Email is already in use");
+        }
+        throw error;
+    }
+        
     await PendingRegistration.deleteOne({ email });
-
+    
+    const session = await createUserSession(user);
+    
     return {
         message: "Account created successfully",
-        user,
+        data: session,
     };
     
 };
@@ -409,6 +419,29 @@ export const resendUserRegistrationOTP = async ({ email } = {}) => {
 
     return {
         message: "Verification code resent successfully",
+    };
+};
+
+// Creates the tokens, saves the refresh token, and returns only safe fields
+const createUserSession = async (user) => {
+    const userAccessToken = generateUserAccessToken(user);
+    const userRefreshToken = generateUserRefreshToken(user);
+
+    // Update only the refresh token instead of re-validating the whole record
+    await User.updateOne(
+        { _id: user._id },
+        { refreshToken: userRefreshToken }
+    );
+
+    return {
+        userAccessToken,
+        userRefreshToken,
+        user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        },
     };
 };
 
