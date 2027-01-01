@@ -28,7 +28,6 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ["admin", "officer", "user"],
         default: "user",
     },
     status: {
